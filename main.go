@@ -20,7 +20,7 @@ func main() {
 	for range ticker.C {
 		data, err := clipboard.Read(ctx, clipboard.FmtText)
 		if err != nil {
-			log.Fatalf("Failed to read: %v", err)
+			continue
 		}
 		copiedText := string(data)
 
