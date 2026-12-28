@@ -2,14 +2,23 @@ package main
 
 import (
 	"context"
+	_ "embed"
 	"log"
 	"strings"
 	"time"
 
+	"fyne.io/systray"
 	"golang.design/x/clipboard"
 )
 
+//go:embed icon.ico
+var iconData []byte
+
 func main() {
+	systray.Run(onReady, onExit)
+}
+
+func clipboardConverter() {
 	if err := clipboard.Init(); err != nil {
 		log.Fatalf("Failed to init clipboard: %v", err)
 	}
@@ -24,7 +33,7 @@ func main() {
 		}
 		copiedText := string(data)
 
-		if (strings.HasPrefix(copiedText, "https://x.com")) {
+		if strings.HasPrefix(copiedText, "https://x.com") {
 
 			copiedText = strings.ReplaceAll(copiedText, "https://x.com", "https://vxtwitter.com")
 			_, err = clipboard.Write(ctx, clipboard.FmtText, []byte(copiedText))
@@ -33,4 +42,20 @@ func main() {
 			}
 		}
 	}
+
+}
+
+func onReady() {
+	systray.SetIcon(iconData)
+	mQuit := systray.AddMenuItem("Quit", "Quits")
+	go func() {
+		<-mQuit.ClickedCh
+		systray.Quit()
+	}()
+
+	go clipboardConverter()
+
+}
+
+func onExit() {
 }
