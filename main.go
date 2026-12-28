@@ -4,6 +4,7 @@ import (
 	"context"
 	_ "embed"
 	"log"
+	"regexp"
 	"strings"
 	"time"
 
@@ -33,7 +34,7 @@ func clipboardConverter() {
 		}
 		copiedText := string(data)
 
-		if strings.HasPrefix(copiedText, "https://x.com") {
+		if regexp.MustCompile(`https:\/\/x\.com\/[^\/]+\/status\/`).MatchString(copiedText) {
 
 			copiedText = strings.ReplaceAll(copiedText, "https://x.com", "https://vxtwitter.com")
 			_, err = clipboard.Write(ctx, clipboard.FmtText, []byte(copiedText))
